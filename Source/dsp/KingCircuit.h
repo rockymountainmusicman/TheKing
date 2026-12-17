@@ -129,9 +129,11 @@ inline BiquadCoeffs toneCoeffs (double toneKnob, double presKnob, double fs)
                      1.0, Rp * C7 + Rs * (C6 + C7), Rs * Rp * C6 * C7, fs);
 }
 
-// Series resistor R9 into antiparallel diode pairs to VB.
-// mode 0: no diodes   1: one pair (D5/D6)   2: two in series each way (D1-D4)
-//      3: both branches in parallel
+// Series resistor R9 into diodes to VB.
+// mode 0: no diodes
+//      1: one diode each way          (soft, symmetric)
+//      2: two in series each way      (hard, symmetric, higher level)
+//      3: one diode up, two down      (asymmetric: adds even harmonics)
 class DiodeClipper
 {
 public:
@@ -142,23 +144,17 @@ public:
         if (mode <= 0) { v = vin; return vin; }
 
         using namespace parts;
-        double vte[2];
-        int count = 0;
         const double nVt = diodeN * thermalV;
-        if (mode == 1 || mode == 3) vte[count++] = 1.0 * nVt;
-        if (mode == 2 || mode == 3) vte[count++] = 2.0 * nVt;
+        const double fwd = (mode == 2 ? 2.0 : 1.0) * nVt;   // positive half
+        const double rev = (mode == 1 ? 1.0 : 2.0) * nVt;   // negative half
 
-        // Solve (vin - v)/R9 = sum 2 Is sinh(v / Vte) with damped Newton
+        // Solve (vin - v)/R9 = diode current with damped Newton
         for (int it = 0; it < 12; ++it)
         {
-            double i = 0.0, di = 0.0;
-            for (int k = 0; k < count; ++k)
-            {
-                const double x = std::clamp (v / vte[k], -40.0, 40.0);
-                const double e = std::exp (x), ei = 1.0 / e;
-                i  += diodeIs * (e - ei);
-                di += diodeIs / vte[k] * (e + ei);
-            }
+            const double e1 = std::exp (std::clamp ( v / fwd, -40.0, 40.0));
+            const double e2 = std::exp (std::clamp (-v / rev, -40.0, 40.0));
+            const double i  = diodeIs * (e1 - e2);
+            const double di = diodeIs * (e1 / fwd + e2 / rev);
             const double F  = (vin - v) / R9 - i;
             const double dF = -1.0 / R9 - di;
             const double dv = std::clamp (-F / dF, -0.25, 0.25);

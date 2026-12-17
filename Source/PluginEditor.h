@@ -26,6 +26,10 @@ private:
 
     void setupStrip (Strip&, int channel);
 
+    juce::Slider inTrim, outTrim;
+    juce::Label inTrimL, outTrimL;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> aInTrim, aOutTrim;
+
     TheKingProcessor& processor;
     Strip strips[2];
 

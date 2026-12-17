@@ -8,7 +8,12 @@ using APB = juce::AudioParameterBool;
 juce::AudioProcessorValueTreeState::ParameterLayout TheKingProcessor::createLayout()
 {
     juce::AudioProcessorValueTreeState::ParameterLayout layout;
-    const juce::StringArray clipModes { "Off", "Soft (1 diode)", "Hard (2 diodes)", "Both" };
+    const juce::StringArray clipModes { "Off", "Soft (1 diode)", "Hard (2 diodes)", "Asymmetric (1 + 2)" };
+
+    layout.add (std::make_unique<APF> (juce::ParameterID { "intrim", 1 }, "Input Trim",
+                                       juce::NormalisableRange<float> (-12.f, 24.f, 0.1f), 6.f));
+    layout.add (std::make_unique<APF> (juce::ParameterID { "outtrim", 1 }, "Output Trim",
+                                       juce::NormalisableRange<float> (-12.f, 12.f, 0.1f), 0.f));
 
     for (int ch = 1; ch <= 2; ++ch)
     {
@@ -40,7 +45,10 @@ TheKingProcessor::TheKingProcessor()
 bool TheKingProcessor::isBusesLayoutSupported (const BusesLayout& l) const
 {
     const auto in = l.getMainInputChannelSet(), out = l.getMainOutputChannelSet();
-    return in == out && (in == juce::AudioChannelSet::mono() || in == juce::AudioChannelSet::stereo());
+    const auto mono = juce::AudioChannelSet::mono(), stereo = juce::AudioChannelSet::stereo();
+    if (out != mono && out != stereo) return false;
+    // mono -> mono, stereo -> stereo, or mono -> stereo (one input feeds both channels)
+    return in == out || (in == mono && out == stereo);
 }
 
 king::ChannelParams TheKingProcessor::readParams (int ch) const
@@ -76,11 +84,16 @@ void TheKingProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mid
     juce::ScopedNoDenormals noDenormals;
     const int numCh = juce::jmin (buffer.getNumChannels(), 2);
 
+    // mono in, stereo out: feed the same signal to both channels
+    if (getTotalNumInputChannels() == 1 && numCh == 2)
+        buffer.copyFrom (1, 0, buffer, 0, 0, buffer.getNumSamples());
+
     for (int ch = 0; ch < 2; ++ch)
         channels[ch].setTarget (readParams (ch));
 
     // The circuit works in volts: map +/-1 FS to roughly +/-0.5 V (guitar level).
-    constexpr float inScale = 0.5f, outScale = 1.0f / 3.6f;
+    const float inScale  = 0.5f * juce::Decibels::decibelsToGain (apvts.getRawParameterValue ("intrim")->load());
+    const float outScale = 1.8f * juce::Decibels::decibelsToGain (apvts.getRawParameterValue ("outtrim")->load());
 
     juce::dsp::AudioBlock<float> block (buffer);
     auto in = block.getSubsetChannelBlock (0, (size_t) numCh);

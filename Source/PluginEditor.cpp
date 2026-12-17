@@ -11,7 +11,24 @@ TheKingEditor::TheKingEditor (TheKingProcessor& p)
 {
     setupStrip (strips[0], 1);
     setupStrip (strips[1], 2);
-    setSize (560, 420);
+
+    auto trim = [this] (juce::Slider& sl, juce::Label& lb, const juce::String& name)
+    {
+        sl.setSliderStyle (juce::Slider::LinearHorizontal);
+        sl.setTextBoxStyle (juce::Slider::TextBoxRight, false, 70, 18);
+        sl.setTextValueSuffix (" dB");
+        sl.setColour (juce::Slider::trackColourId, gold);
+        addAndMakeVisible (sl);
+        lb.setText (name, juce::dontSendNotification);
+        lb.setColour (juce::Label::textColourId, juce::Colours::lightgrey);
+        addAndMakeVisible (lb);
+    };
+    trim (inTrim,  inTrimL,  "INPUT TRIM");
+    trim (outTrim, outTrimL, "OUTPUT TRIM");
+    aInTrim  = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (processor.apvts, "intrim",  inTrim);
+    aOutTrim = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (processor.apvts, "outtrim", outTrim);
+
+    setSize (560, 500);
 }
 
 void TheKingEditor::setupStrip (Strip& s, int ch)
@@ -27,7 +44,7 @@ void TheKingEditor::setupStrip (Strip& s, int ch)
     addAndMakeVisible (s.active);
     s.aActive = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (apvts, "active" + n, s.active);
 
-    s.clip.addItemList ({ "Off", "Soft (1 diode)", "Hard (2 diodes)", "Both" }, 1);
+    s.clip.addItemList ({ "Off", "Soft (1 diode)", "Hard (2 diodes)", "Asymmetric (1 + 2)" }, 1);
     addAndMakeVisible (s.clip);
     s.aClip = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (apvts, "clip" + n, s.clip);
 
@@ -36,6 +53,9 @@ void TheKingEditor::setupStrip (Strip& s, int ch)
         sl.setSliderStyle (juce::Slider::RotaryVerticalDrag);
         sl.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 60, 18);
         sl.setColour (juce::Slider::rotarySliderFillColourId, gold);
+        sl.setNumDecimalPlacesToDisplay (1);
+        sl.textFromValueFunction = [] (double v) { return juce::String (v * 10.0, 1); };
+        sl.valueFromTextFunction = [] (const juce::String& t) { return t.getDoubleValue() / 10.0; };
         addAndMakeVisible (sl);
         lb.setText (name, juce::dontSendNotification);
         lb.setJustificationType (juce::Justification::centred);
@@ -89,4 +109,11 @@ void TheKingEditor::resized()
         }
         area.removeFromTop (10);
     }
+
+    auto r1 = area.removeFromTop (28);
+    inTrimL.setBounds (r1.removeFromLeft (100));
+    inTrim.setBounds (r1);
+    auto r2 = area.removeFromTop (28);
+    outTrimL.setBounds (r2.removeFromLeft (100));
+    outTrim.setBounds (r2);
 }

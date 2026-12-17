@@ -15,7 +15,7 @@ Source: a published schematic (not included here). Two identical channels (IN.1/
 | Volume | VOL 100kA | audio taper (knob squared) |
 | Output | C9 1uF, R11 1M | 1st-order high-pass |
 
-The clipping DIP switch is exposed as a 4-way choice: Off, Soft (1 diode), Hard (2 diodes), Both.
+The clipping DIP switch is exposed as a 4-way choice: Off, Soft (1 diode each way), Hard (2 diodes in series each way) and Asymmetric (1 diode one way, 2 the other). The asymmetric mode is a design choice, not read from the schematic: parallel diode sets just clip at the lower voltage, so that mode sounded the same as Soft.
 
 The right-hand block (R12, D7, C10, C11, LEDs, SW1/SW2) is power supply filtering, reverse protection and status LEDs. It is not modelled.
 

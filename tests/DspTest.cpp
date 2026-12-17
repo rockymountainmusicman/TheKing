@@ -67,6 +67,11 @@ int main()
         d.reset();
         const double y2 = d.process (3.0, 2);
         CHECK (y2 > y, "2-diode clips higher than 1-diode");
+        d.reset();
+        const double up = d.process (3.0, 3);
+        d.reset();
+        const double dn = d.process (-3.0, 3);
+        CHECK (std::abs (dn) > 1.5 * std::abs (up), "asymmetric mode clips harder one way");
     }
 
     // 4. Whole channel: bounded, grows with gain, silent in -> silent out

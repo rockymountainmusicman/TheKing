@@ -26,8 +26,13 @@ docs/circuit-notes.md      schematic-to-DSP mapping and assumptions
 
 ## Parameters
 
-Per channel: On, Gain, Tone, Presence, Volume, Clipping (Off / Soft / Hard / Both).
+Per channel: On, Gain, Tone, Presence, Volume, Clipping (Off / Soft 1 diode / Hard 2 diodes / Asymmetric 1+2).
+
+Global: Input Trim (-12 to +24 dB, default +6) and Output Trim (-12 to +12 dB).
+
+Supported layouts: mono in/mono out (channel 1 only), stereo in/stereo out (channel 1 = left, channel 2 = right),
+and mono in/stereo out (the same input feeds both channels, so each can be set differently).
 
 ## Status
 
-First draft. The DSP test passes, but the plugin target has not been compiled or listened to yet. See `docs/circuit-notes.md` for the assumptions that need checking against the original schematic.
+Builds on Windows and Linux CI and loads in a DAW. Level, drive and clipping modes were retuned after first listening tests. See `docs/circuit-notes.md` for the assumptions that need checking against the original schematic.
