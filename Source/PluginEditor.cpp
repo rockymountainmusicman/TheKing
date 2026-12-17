@@ -5,6 +5,13 @@ namespace
     const juce::Colour gold { 0xffd4a73a };
 }
 
+static void tenScale (juce::Slider& sl)
+{
+    sl.textFromValueFunction = [] (double v) { return juce::String (v * 10.0, 1); };
+    sl.valueFromTextFunction = [] (const juce::String& t) { return t.getDoubleValue() / 10.0; };
+    sl.updateText();
+}
+
 TheKingEditor::TheKingEditor (TheKingProcessor& p)
     : AudioProcessorEditor (&p), processor (p)
 {
@@ -18,13 +25,21 @@ TheKingEditor::TheKingEditor (TheKingProcessor& p)
     aInTrim  = std::make_unique<SA> (processor.apvts, "intrim",  inTrim);
     aOutTrim = std::make_unique<SA> (processor.apvts, "outtrim", outTrim);
 
+    for (auto& st : strips)
+        for (auto* sl : { &st.gain, &st.tone, &st.pres, &st.vol })
+            tenScale (*sl);
+
     for (int i = 0; i < processor.getNumPresets(); ++i)
         presetBox.addItem (processor.getPresetName (i), i + 1);
     presetBox.setTextWhenNothingSelected ("Presets");
     presetBox.onChange = [this] { processor.applyPreset (presetBox.getSelectedId() - 1); };
-    addAndMakeVisible (presetBox);
+    content.addAndMakeVisible (presetBox);
 
-    setSize (600, 570);
+    addAndMakeVisible (content);
+    setResizable (true, true);
+    setResizeLimits (baseW * 2 / 3, baseH * 2 / 3, baseW * 2, baseH * 2);
+    getConstrainer()->setFixedAspectRatio ((double) baseW / (double) baseH);
+    setSize (baseW, baseH);
 }
 
 TheKingEditor::~TheKingEditor()
@@ -39,12 +54,12 @@ void TheKingEditor::setupKnob (juce::Slider& sl, juce::Label& lb, const juce::St
     sl.setNumDecimalPlacesToDisplay (1);
     sl.textFromValueFunction = [] (double v) { return juce::String (v * 10.0, 1); };
     sl.valueFromTextFunction = [] (const juce::String& t) { return t.getDoubleValue() / 10.0; };
-    addAndMakeVisible (sl);
+    content.addAndMakeVisible (sl);
 
     lb.setText (name, juce::dontSendNotification);
     lb.setJustificationType (juce::Justification::centred);
     lb.setColour (juce::Label::textColourId, juce::Colours::lightgrey);
-    addAndMakeVisible (lb);
+    content.addAndMakeVisible (lb);
 }
 
 void TheKingEditor::setupTrim (juce::Slider& sl, juce::Label& lb, const juce::String& name)
@@ -52,11 +67,11 @@ void TheKingEditor::setupTrim (juce::Slider& sl, juce::Label& lb, const juce::St
     sl.setSliderStyle (juce::Slider::LinearHorizontal);
     sl.setTextBoxStyle (juce::Slider::TextBoxRight, false, 70, 18);
     sl.setTextValueSuffix (" dB");
-    addAndMakeVisible (sl);
+    content.addAndMakeVisible (sl);
 
     lb.setText (name, juce::dontSendNotification);
     lb.setColour (juce::Label::textColourId, juce::Colours::lightgrey);
-    addAndMakeVisible (lb);
+    content.addAndMakeVisible (lb);
 }
 
 void TheKingEditor::setupStrip (Strip& s, int ch)
@@ -67,13 +82,13 @@ void TheKingEditor::setupStrip (Strip& s, int ch)
     s.title.setText ("CHANNEL " + n, juce::dontSendNotification);
     s.title.setColour (juce::Label::textColourId, gold);
     s.title.setFont (juce::FontOptions (16.0f, juce::Font::bold));
-    addAndMakeVisible (s.title);
+    content.addAndMakeVisible (s.title);
 
-    addAndMakeVisible (s.active);
+    content.addAndMakeVisible (s.active);
     s.aActive = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (apvts, "active" + n, s.active);
 
     s.clip.addItemList ({ "Off", "Soft (1 diode)", "Hard (2 diodes)", "Asymmetric (1 + 2)" }, 1);
-    addAndMakeVisible (s.clip);
+    content.addAndMakeVisible (s.clip);
     s.aClip = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (apvts, "clip" + n, s.clip);
 
     setupKnob (s.gain, s.gainL, "GAIN");
@@ -89,11 +104,13 @@ void TheKingEditor::setupStrip (Strip& s, int ch)
 
 void TheKingEditor::paint (juce::Graphics& g)
 {
+    g.addTransform (juce::AffineTransform::scale ((float) getWidth() / (float) baseW));
+
     g.setGradientFill (juce::ColourGradient (juce::Colour (0xff1d1f26), 0.0f, 0.0f,
-                                             juce::Colour (0xff0e0f13), 0.0f, (float) getHeight(), false));
+                                             juce::Colour (0xff0e0f13), 0.0f, (float) baseH, false));
     g.fillAll();
 
-    auto header = getLocalBounds().reduced (20).removeFromTop (44);
+    auto header = juce::Rectangle<int> (0, 0, baseW, baseH).reduced (20).removeFromTop (44);
     g.setColour (gold);
     g.setFont (juce::FontOptions (30.0f, juce::Font::bold));
     g.drawText ("THE KING", header.removeFromLeft (300), juce::Justification::centredLeft);
@@ -109,7 +126,15 @@ void TheKingEditor::paint (juce::Graphics& g)
 
 void TheKingEditor::resized()
 {
-    auto area = getLocalBounds().reduced (20);
+    const float s = (float) getWidth() / (float) baseW;
+    content.setTransform (juce::AffineTransform::scale (s));
+    content.setBounds (0, 0, baseW, baseH);
+    layout();
+}
+
+void TheKingEditor::layout()
+{
+    auto area = juce::Rectangle<int> (0, 0, baseW, baseH).reduced (20);
     auto header = area.removeFromTop (44);
     presetBox.setBounds (header.removeFromRight (190).withSizeKeepingCentre (190, 28));
     area.removeFromTop (8);

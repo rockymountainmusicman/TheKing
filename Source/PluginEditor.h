@@ -34,6 +34,10 @@ private:
     PedalLookAndFeel look { juce::Colour (0xffd4a73a) };   // must stay the first member
 
     TheKingProcessor& processor;
+
+    juce::Component content;   // all controls live here and are scaled to the window size
+    static constexpr int baseW = 600, baseH = 570;
+    void layout();
     Strip strips[2];
     juce::Rectangle<int> panels[2];
     juce::Slider inTrim, outTrim;

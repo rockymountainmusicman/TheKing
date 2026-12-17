@@ -35,6 +35,12 @@ Factory presets are in the menu at the top right of the window. They are startin
 Supported layouts: mono in/mono out (channel 1 only), stereo in/stereo out (channel 1 = left, channel 2 = right),
 and mono in/stereo out (the same input feeds both channels, so each can be set differently).
 
+## Installer and window size
+
+The GitHub Actions run also builds a Windows installer (`TheKing-Setup.exe`, in the `TheKing-installer` artifact). It installs the VST3 into `C:\Program Files\Common Files\VST3` and can optionally add the standalone app. The installer is unsigned, so Windows SmartScreen may warn when you run it.
+
+The plugin window is resizable (drag the bottom-right corner) and keeps its proportions.
+
 ## Status
 
 Builds on Windows and Linux CI and loads in a DAW. Level, drive and clipping modes were retuned after first listening tests. See `docs/circuit-notes.md` for the assumptions that need checking against the original schematic.
