@@ -30,6 +30,8 @@ Per channel: On, Gain, Tone, Presence, Volume, Clipping (Off / Soft 1 diode / Ha
 
 Global: Input Trim (-12 to +24 dB, default +6) and Output Trim (-12 to +12 dB).
 
+Factory presets are in the menu at the top right of the window. They are starting points and do not change the Input or Output Trim.
+
 Supported layouts: mono in/mono out (channel 1 only), stereo in/stereo out (channel 1 = left, channel 2 = right),
 and mono in/stereo out (the same input feeds both channels, so each can be set differently).
 

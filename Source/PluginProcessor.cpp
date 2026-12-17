@@ -113,6 +113,50 @@ void TheKingProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mid
     oversampling->processSamplesDown (in);
 }
 
+namespace
+{
+    struct Preset { juce::String name; std::vector<std::pair<juce::String, float>> values; };
+
+    Preset makeKing (const char* name, float g1, float t1, float p1, float v1, int c1,
+                                       float g2, float t2, float p2, float v2, int c2)
+    {
+        return { name, { { "gain1", g1 }, { "tone1", t1 }, { "pres1", p1 }, { "vol1", v1 }, { "clip1", (float) c1 },
+                         { "gain2", g2 }, { "tone2", t2 }, { "pres2", p2 }, { "vol2", v2 }, { "clip2", (float) c2 } } };
+    }
+
+    // clip: 0 Off, 1 Soft, 2 Hard, 3 Asymmetric
+    const std::vector<Preset>& presetTable()
+    {
+        static const std::vector<Preset> t {
+            makeKing ("Default",          0.50f, 0.70f, 0.50f, 0.50f, 1,   0.50f, 0.70f, 0.50f, 0.50f, 1),
+            makeKing ("Edge of Breakup",  0.30f, 0.60f, 0.50f, 0.60f, 1,   0.30f, 0.60f, 0.50f, 0.60f, 1),
+            makeKing ("Crunch",           0.55f, 0.60f, 0.50f, 0.55f, 1,   0.55f, 0.60f, 0.50f, 0.55f, 1),
+            makeKing ("Hard Rock",        0.70f, 0.65f, 0.60f, 0.50f, 2,   0.70f, 0.65f, 0.60f, 0.50f, 2),
+            makeKing ("Asymmetric Fuzz",  0.85f, 0.55f, 0.40f, 0.45f, 3,   0.85f, 0.55f, 0.40f, 0.45f, 3),
+            makeKing ("Clean Boost",      0.15f, 0.70f, 0.50f, 0.70f, 0,   0.15f, 0.70f, 0.50f, 0.70f, 0),
+            makeKing ("Rhythm + Lead",    0.45f, 0.60f, 0.50f, 0.55f, 1,   0.80f, 0.70f, 0.65f, 0.50f, 2),
+        };
+        return t;
+    }
+}
+
+int TheKingProcessor::getNumPresets() const { return (int) presetTable().size(); }
+
+juce::String TheKingProcessor::getPresetName (int index) const
+{
+    const auto& t = presetTable();
+    return juce::isPositiveAndBelow (index, (int) t.size()) ? t[(size_t) index].name : juce::String();
+}
+
+void TheKingProcessor::applyPreset (int index)
+{
+    const auto& t = presetTable();
+    if (! juce::isPositiveAndBelow (index, (int) t.size())) return;
+    for (const auto& kv : t[(size_t) index].values)
+        if (auto* p = apvts.getParameter (kv.first))
+            p->setValueNotifyingHost (p->convertTo0to1 (kv.second));
+}
+
 juce::AudioProcessorEditor* TheKingProcessor::createEditor() { return new TheKingEditor (*this); }
 
 void TheKingProcessor::getStateInformation (juce::MemoryBlock& dest)
