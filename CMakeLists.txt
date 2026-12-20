@@ -31,6 +31,7 @@ target_sources(TheKing PRIVATE
     Source/PluginProcessor.h
     Source/PluginEditor.cpp
     Source/PluginEditor.h
+    Source/UserPresets.h
     Source/dsp/KingCircuit.h)
 
 target_compile_definitions(TheKing PUBLIC

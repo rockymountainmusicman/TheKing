@@ -2,6 +2,12 @@
 
 A VST3 (and standalone) plugin modelling a dual-channel overdrive pedal. Two independent channels, each with gain, tone, presence, volume and a selectable diode-clipping mode.
 
+## Presets
+The bar at the top of the window lists the factory presets and **Your presets**. **<** and **>** step through them. **Save** asks for
+a name and stores all the current settings in `Documents / uFx Presets / The King` (a small `.ufxpreset` file, safe to copy to another
+computer); **Delete** moves one of your presets to the trash, and **Open the presets folder** shows them. The same presets appear in
+the The King built into The Workshop.
+
 ## Build
 
 Requires CMake 3.22+ and a C++17 compiler. JUCE 8 is fetched automatically.
