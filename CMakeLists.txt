@@ -18,8 +18,11 @@ juce_add_plugin(TheKing
     COMPANY_NAME "TheKing Audio"
     PLUGIN_MANUFACTURER_CODE Tkng
     PLUGIN_CODE King
-    FORMATS VST3 Standalone
+    FORMATS VST3 Standalone AU
     PRODUCT_NAME "The King"
+    BUNDLE_ID com.ufxaudio.theking
+    MICROPHONE_PERMISSION_ENABLED TRUE
+    MICROPHONE_PERMISSION_TEXT "The King needs your audio input to process it."
     IS_SYNTH FALSE
     NEEDS_MIDI_INPUT FALSE
     NEEDS_MIDI_OUTPUT FALSE
