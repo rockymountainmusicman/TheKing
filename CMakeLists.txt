@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(TheKing VERSION 0.3.0 LANGUAGES C CXX)
+project(TheKing VERSION 0.3.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -19,7 +19,8 @@ juce_add_plugin(TheKing
     PLUGIN_MANUFACTURER_CODE Tkng
     PLUGIN_CODE King
     FORMATS VST3 Standalone AU
-    PRODUCT_NAME "The King"        # The Unicycle since December 2026: the file names, the IDs and the name DAWs look it up by stay
+    PRODUCT_NAME "The King"        # the file names stay, so an update replaces the old plugin
+    PLUGIN_NAME "The Unicycle"         # what DAWs list it under
     BUNDLE_ID com.ufxaudio.theking
     MICROPHONE_PERMISSION_ENABLED TRUE
     MICROPHONE_PERMISSION_TEXT "The Unicycle needs your audio input to process it."

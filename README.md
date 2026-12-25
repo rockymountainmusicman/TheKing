@@ -1,7 +1,7 @@
 # The Unicycle
 
 Called The King until December 2026. The repository, the file names, the plugin IDs and the presets folder keep the old name, so
-sessions and presets still open. The plugin also still reports "The King" to the DAW, because some DAWs look a saved plugin up by that name.
+sessions and presets still open. Since 0.3.1 DAWs list it as The Unicycle. A DAW that looks a saved plugin up by its name, not its ID, needs it loaded again in sessions saved with "The King".
 
 A VST3 (and standalone) plugin modelling a dual-channel overdrive pedal. Two independent channels, each with gain, tone, presence, volume and a selectable diode-clipping mode.
 
