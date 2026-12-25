@@ -1,5 +1,5 @@
 #include "PluginEditor.h"
-#include "BinaryData.h"
+#include "KingArt.h"
 
 namespace
 {
@@ -19,8 +19,8 @@ namespace
 // ------------------------------------------------------------------ look
 KingLook::KingLook()
     : print::Look ({ ink, cream, cream, gold },
-                   juce::Typeface::createSystemTypefaceFor (BinaryData::RyeRegular_ttf, BinaryData::RyeRegular_ttfSize),
-                   juce::Typeface::createSystemTypefaceFor (BinaryData::BarlowCondensedSemiBold_ttf, BinaryData::BarlowCondensedSemiBold_ttfSize))
+                   juce::Typeface::createSystemTypefaceFor (KingArt::RyeRegular_ttf, KingArt::RyeRegular_ttfSize),
+                   juce::Typeface::createSystemTypefaceFor (KingArt::BarlowCondensedSemiBold_ttf, KingArt::BarlowCondensedSemiBold_ttfSize))
 {
     markOn = gold;
     markOff = lilac.withAlpha (0.55f);
@@ -64,7 +64,7 @@ void KingLook::drawKnob (juce::Graphics& g, print::P c, float r, float angle)
 // ------------------------------------------------------------------ editor
 TheKingEditor::TheKingEditor (TheKingProcessor& p)
     : AudioProcessorEditor (&p), processor (p),
-      panel (juce::ImageCache::getFromMemory (BinaryData::panel_jpg, BinaryData::panel_jpgSize))
+      panel (juce::ImageCache::getFromMemory (KingArt::panel_jpg, KingArt::panel_jpgSize))
 {
     setLookAndFeel (&look);
     setOpaque (true);
@@ -111,7 +111,9 @@ TheKingEditor::TheKingEditor (TheKingProcessor& p)
 // shows the new name.
 void TheKingEditor::parentHierarchyChanged()
 {
-    if (processor.wrapperType == juce::AudioProcessor::wrapperType_Standalone)
+    // only in this plugin's own app: The Workshop has this editor in its window too
+    auto* app = juce::JUCEApplicationBase::getInstance();
+    if (app != nullptr && app->getApplicationName() == "The King")
         if (auto* window = findParentComponentOfClass<juce::DocumentWindow>())
             window->setName ("The Unicycle");
 }

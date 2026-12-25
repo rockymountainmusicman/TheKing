@@ -32,7 +32,7 @@ juce_add_plugin(TheKing
     ICON_SMALL "${CMAKE_CURRENT_SOURCE_DIR}/icons/icon-small.png")
 
 # the panel picture and the lettering
-juce_add_binary_data(PanelArt SOURCES
+juce_add_binary_data(KingArt NAMESPACE KingArt HEADER_NAME KingArt.h SOURCES
     art/panel.jpg
     art/Rye-Regular.ttf
     art/BarlowCondensed-SemiBold.ttf)
@@ -67,7 +67,7 @@ endif()
 
 target_link_libraries(TheKing
     PRIVATE
-        PanelArt
+        KingArt
         juce::juce_audio_utils
         juce::juce_dsp
     PUBLIC
@@ -88,4 +88,4 @@ set_target_properties(FaceShot PROPERTIES EXCLUDE_FROM_ALL TRUE)
 target_sources(FaceShot PRIVATE tests/FaceShot.cpp Source/PluginProcessor.cpp Source/PluginEditor.cpp)
 target_include_directories(FaceShot PRIVATE Source)
 target_compile_definitions(FaceShot PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
-target_link_libraries(FaceShot PRIVATE PanelArt juce::juce_audio_utils juce::juce_dsp juce::juce_recommended_config_flags)
+target_link_libraries(FaceShot PRIVATE KingArt juce::juce_audio_utils juce::juce_dsp juce::juce_recommended_config_flags)

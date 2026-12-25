@@ -1,6 +1,6 @@
 // JUCE-free sanity checks for the circuit model.
-#include "KingCircuit.h"
-#include "VolumeTaper.h"
+#include "../Source/dsp/KingCircuit.h"
+#include "../Source/dsp/VolumeTaper.h"
 #include <cstdio>
 #include <vector>
 
