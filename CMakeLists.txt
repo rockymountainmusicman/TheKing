@@ -15,7 +15,7 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(JUCE)
 
 juce_add_plugin(TheKing
-    COMPANY_NAME "TheKing Audio"
+    COMPANY_NAME "Umberfield Audio"
     PLUGIN_MANUFACTURER_CODE Tkng
     PLUGIN_CODE King
     FORMATS VST3 Standalone AU

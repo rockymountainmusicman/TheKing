@@ -4,7 +4,7 @@ A VST3 (and standalone) plugin modelling a dual-channel overdrive pedal. Two ind
 
 ## Presets
 The bar at the top of the window lists the factory presets and **Your presets**. **<** and **>** step through them. **Save** asks for
-a name and stores all the current settings in `Documents / uFx Presets / The King` (a small `.ufxpreset` file, safe to copy to another
+a name and stores all the current settings in `Documents / Umberfield Presets / The King` (a small `.ufxpreset` file, safe to copy to another
 computer); **Delete** moves one of your presets to the trash, and **Open the presets folder** shows them. The same presets appear in
 the The King built into The Workshop.
 
@@ -43,7 +43,7 @@ and mono in/stereo out (the same input feeds both channels, so each can be set d
 
 ## Installer and window size
 
-The GitHub Actions run also builds a Windows installer (`TheKing-Setup.exe`, in the `TheKing-installer` artifact). It installs the VST3 into `C:\Program Files\Common Files\VST3\uFx Audio` and can optionally add the standalone app. The installer is unsigned, so Windows SmartScreen may warn when you run it.
+The GitHub Actions run also builds a Windows installer (`TheKing-Setup.exe`, in the `TheKing-installer` artifact). It installs the VST3 into `C:\Program Files\Common Files\VST3\Umberfield Audio` and can optionally add the standalone app. The installer is unsigned, so Windows SmartScreen may warn when you run it.
 
 The plugin window is resizable (drag the bottom-right corner) and keeps its proportions.
 
@@ -55,12 +55,12 @@ Builds on Windows and Linux CI and loads in a DAW. Level, drive and clipping mod
 
 Every push builds all three on GitHub. Open the run under **Actions** and download from its artifacts:
 
-- **TheKing-Windows** (from *Build*): run `TheKing-Setup.exe`. The VST3 goes to `C:\Program Files\Common Files\VST3\uFx Audio`, the app to
-  `C:\Program Files\uFx Audio`, with a Desktop shortcut if you want one.
-  A copy from before the uFx Audio folder is removed. The bare VST3 is in the download too.
+- **TheKing-Windows** (from *Build*): run `TheKing-Setup.exe`. The VST3 goes to `C:\Program Files\Common Files\VST3\Umberfield Audio`, the app to
+  `C:\Program Files\Umberfield Audio`, with a Desktop shortcut if you want one.
+  A copy from before the Umberfield Audio folder is removed. The bare VST3 is in the download too.
 - **TheKing-Mac** (from *Build Mac*): open `TheKing-Mac.pkg`, for Intel and Apple Silicon, macOS 11 or later. It installs the VST3, the Audio
-  Unit (Logic, GarageBand), and the app in *Applications / uFx Audio* with a Desktop shortcut if you want one. It is not signed with an Apple developer account, so the first time macOS
+  Unit (Logic, GarageBand), and the app in *Applications / Umberfield Audio* with a Desktop shortcut if you want one. It is not signed with an Apple developer account, so the first time macOS
   blocks it: open *System Settings > Privacy & Security* and click *Open Anyway*.
-- **TheKing-Linux** (from *Build*): unpack `TheKing-Linux.tar.gz` and run `./install.sh`. The VST3 goes to `~/.vst3/uFx Audio`, the app to
+- **TheKing-Linux** (from *Build*): unpack `TheKing-Linux.tar.gz` and run `./install.sh`. The VST3 goes to `~/.vst3/Umberfield Audio`, the app to
   the applications menu, with a Desktop shortcut if you want one.
   `./install.sh --uninstall` removes it. Built on Ubuntu 24.04 (needs glibc 2.39 or later).
