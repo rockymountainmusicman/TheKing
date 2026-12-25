@@ -88,6 +88,12 @@ TheKingEditor::TheKingEditor (TheKingProcessor& p)
     for (auto& st : strips)
         for (auto* sl : { &st.gain, &st.tone, &st.pres, &st.vol })
             tenScale (*sl);
+    for (int i = 0; i < 2; ++i)
+    {
+        strips[i].vol.textFromValueFunction = [this, i] (double v) { return processor.volumeText (i, v); };
+        strips[i].vol.updateText();
+    }
+    startTimerHz (5);
 
     juce::StringArray factory;
     for (int i = 0; i < processor.getNumPresets(); ++i)
@@ -108,6 +114,17 @@ void TheKingEditor::parentHierarchyChanged()
     if (processor.wrapperType == juce::AudioProcessor::wrapperType_Standalone)
         if (auto* window = findParentComponentOfClass<juce::DocumentWindow>())
             window->setName ("The Unicycle");
+}
+
+// An old song can be louder than 10: its value box says by how much.
+void TheKingEditor::timerCallback()
+{
+    for (int i = 0; i < 2; ++i)
+        if (const float k = processor.getKeptDb (i); k != shownKept[i])
+        {
+            shownKept[i] = k;
+            strips[i].vol.updateText();
+        }
 }
 
 TheKingEditor::~TheKingEditor()

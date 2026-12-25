@@ -12,7 +12,8 @@ public:
     void drawKnob (juce::Graphics&, print::P centre, float radius, float angle) override;
 };
 
-class TheKingEditor : public juce::AudioProcessorEditor
+class TheKingEditor : public juce::AudioProcessorEditor,
+                      private juce::Timer
 {
 public:
     explicit TheKingEditor (TheKingProcessor&);
@@ -23,6 +24,8 @@ public:
     void parentHierarchyChanged() override;
 
 private:
+    void timerCallback() override;
+    float shownKept[2] {};
     using SA = juce::AudioProcessorValueTreeState::SliderAttachment;
 
     struct Strip

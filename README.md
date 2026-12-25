@@ -27,6 +27,7 @@ The VST3 lands in `build/TheKing_artefacts/Release/VST3/`. On Linux you need the
 
 ```
 Source/dsp/KingCircuit.h   JUCE-free circuit model (filters + diode solver)
+Source/dsp/VolumeTaper.h   the Volume knob's taper
 Source/PluginProcessor.*   parameters, 4x oversampling, 2 channels
 Source/PluginEditor.*      the face (its look is in PrintLook.h)
 art/                       the panel picture, the scripts that draw it, and the fonts
@@ -36,7 +37,7 @@ docs/circuit-notes.md      schematic-to-DSP mapping and assumptions
 
 ## Parameters
 
-Per channel: On, Gain, Tone, Presence, Volume, Clipping (Off / Soft 1 diode / Hard 2 diodes / Asymmetric 1+2).
+Per channel: On, Gain, Tone, Presence, Volume, Clipping (Off / Soft 1 diode / Hard 2 diodes / Asymmetric 1+2). At 12 o'clock Volume is as loud as 3 out of 10 on the original circuit's control, and 10 is 6 dB above that; the clipping settings are evened out in loudness. Sessions saved before 0.3.0 keep their loudness: one that was louder than the knob now goes opens at 10 and shows how many dB it is above it.
 
 Global: Input Trim (-12 to +24 dB, default +6) and Output Trim (-12 to +12 dB).
 

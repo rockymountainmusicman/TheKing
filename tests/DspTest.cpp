@@ -1,5 +1,6 @@
 // JUCE-free sanity checks for the circuit model.
 #include "KingCircuit.h"
+#include "VolumeTaper.h"
 #include <cstdio>
 #include <vector>
 
@@ -22,8 +23,27 @@ static double measureRms (king::ChannelParams p, double freq, double amp, double
     return std::sqrt (acc / cnt);
 }
 
+static void volumeTaper()
+{
+    using namespace king;
+    auto near = [] (double a, double b) { return std::abs (a - b) < 1.0e-9; };
+    CHECK (near (circuitVolume (0.5, 1, 0.0), 0.3), "volume at 12 o'clock is 3 on the circuit's control");
+    CHECK (volumeGain (0.0, 1) == 0.0, "volume 0 is silent");
+    for (int clip = 0; clip < 4; ++clip)
+    {
+        CHECK (near (toDb (volumeGain (1.0, clip) / volumeGain (0.5, clip)), 6.0), "volume at 10 is 6 dB above 12 o'clock");
+        for (int i = 0; i <= 100; ++i)
+        {
+            const double old = i / 100.0, v = circuitVolume (convertOldVolume (old, clip).knob, clip, convertOldVolume (old, clip).keptDb);
+            CHECK (std::abs (v - old) < 1.0e-6, "an old volume keeps its loudness");
+        }
+    }
+    CHECK (near (circuitVolume (0.9, 1, 12.0), circuitVolume (0.9, 1, 0.0)), "turning an old song's volume down brings it back to normal");
+}
+
 int main()
 {
+    volumeTaper();
     const double fs = 192000.0;
 
     // 1. Stage 1 gain: DC gain 1 (knob 0) -> HF gain ~ 1 + Rg/(R3+R5) with knob 1
