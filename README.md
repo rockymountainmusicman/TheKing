@@ -1,4 +1,7 @@
-# The King
+# The Unicycle
+
+Called The King until December 2026. The repository, the file names, the plugin IDs and the presets folder keep the old name, so
+sessions and presets still open. The plugin also still reports "The King" to the DAW, because some DAWs look a saved plugin up by that name.
 
 A VST3 (and standalone) plugin modelling a dual-channel overdrive pedal. Two independent channels, each with gain, tone, presence, volume and a selectable diode-clipping mode.
 
@@ -6,7 +9,7 @@ A VST3 (and standalone) plugin modelling a dual-channel overdrive pedal. Two ind
 The bar at the top of the window lists the factory presets and **Your presets**. **<** and **>** step through them. **Save** asks for
 a name and stores all the current settings in `Documents / Umberfield Presets / The King` (a small `.ufxpreset` file, safe to copy to another
 computer); **Delete** moves one of your presets to the trash, and **Open the presets folder** shows them. The same presets appear in
-the The King built into The Workshop.
+the version built into The Workshop.
 
 ## Build
 
@@ -25,7 +28,8 @@ The VST3 lands in `build/TheKing_artefacts/Release/VST3/`. On Linux you need the
 ```
 Source/dsp/KingCircuit.h   JUCE-free circuit model (filters + diode solver)
 Source/PluginProcessor.*   parameters, 4x oversampling, 2 channels
-Source/PluginEditor.*      simple GUI
+Source/PluginEditor.*      the face (its look is in PrintLook.h)
+art/                       the panel picture, the scripts that draw it, and the fonts
 tests/DspTest.cpp          standalone DSP sanity tests
 docs/circuit-notes.md      schematic-to-DSP mapping and assumptions
 ```
