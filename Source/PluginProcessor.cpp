@@ -1,6 +1,7 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 #include "dsp/VolumeTaper.h"
+#include "bookends/BookendsStrip.h"
 
 using APF = juce::AudioParameterFloat;
 using APC = juce::AudioParameterChoice;
@@ -39,7 +40,7 @@ TheKingProcessor::TheKingProcessor()
     : AudioProcessor (BusesProperties()
                           .withInput  ("Input",  juce::AudioChannelSet::stereo(), true)
                           .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
-      apvts (*this, nullptr, "STATE", createLayout())
+      apvts (*this, nullptr, "STATE", umberfield::Bookends::with (createLayout()))
 {
 }
 
@@ -67,6 +68,7 @@ king::ChannelParams TheKingProcessor::readParams (int ch) const
 
 void TheKingProcessor::prepareToPlay (double sampleRate, int)
 {
+    bookends.prepare (sampleRate);
     // No oversampling: every clipping stage is alias-suppressed with ADAA (dsp/Adaa.h), so there is no latency either.
     setLatencySamples (0);
 
@@ -79,6 +81,7 @@ void TheKingProcessor::prepareToPlay (double sampleRate, int)
 
 void TheKingProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
 {
+    const auto bookended = bookends.around (buffer);
     juce::ScopedNoDenormals noDenormals;
     const int numCh = juce::jmin (buffer.getNumChannels(), 2);
 
@@ -153,7 +156,7 @@ void TheKingProcessor::applyPreset (int index)
             p->setValueNotifyingHost (p->convertTo0to1 (kv.second));
 }
 
-juce::AudioProcessorEditor* TheKingProcessor::createEditor() { return new TheKingEditor (*this); }
+juce::AudioProcessorEditor* TheKingProcessor::createEditor() { return umberfield::withBookends (new TheKingEditor (*this), apvts); }
 
 void TheKingProcessor::getStateInformation (juce::MemoryBlock& dest)
 {
@@ -168,6 +171,7 @@ void TheKingProcessor::getStateInformation (juce::MemoryBlock& dest)
 
 void TheKingProcessor::setStateInformation (const void* data, int size)
 {
+    bookends.off();   // songs from before Bookends open without it
     auto xml = getXmlFromBinary (data, size);
     if (xml == nullptr || ! xml->hasTagName (apvts.state.getType())) return;
 
