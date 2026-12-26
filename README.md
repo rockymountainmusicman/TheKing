@@ -1,13 +1,13 @@
 # The Unicycle
 
-Called The King until December 2026. The repository, the file names, the plugin IDs and the presets folder keep the old name, so
+Called The King until December 2026. The plugin IDs, and the file names on Windows and the Mac, keep the old name (presets in the old folder are still listed), so
 sessions and presets still open. Since 0.3.1 DAWs list it as The Unicycle. A DAW that looks a saved plugin up by its name, not its ID, needs it loaded again in sessions saved with "The King".
 
 A VST3 (and standalone) plugin modelling a dual-channel overdrive pedal. Two independent channels, each with gain, tone, presence, volume and a selectable diode-clipping mode.
 
 ## Presets
 The bar at the top of the window lists the factory presets and **Your presets**. **<** and **>** step through them. **Save** asks for
-a name and stores all the current settings in `Documents / Umberfield Presets / The King` (a small `.ufxpreset` file, safe to copy to another
+a name and stores all the current settings in `Documents / Umberfield Presets / The Unicycle` (a small `.ufxpreset` file, safe to copy to another
 computer); **Delete** moves one of your presets to the trash, and **Open the presets folder** shows them. The same presets appear in
 the version built into The Workshop.
 
