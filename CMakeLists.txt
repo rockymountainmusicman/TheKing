@@ -14,12 +14,19 @@ FetchContent_Declare(
     GIT_SHALLOW ON)
 FetchContent_MakeAvailable(JUCE)
 
+# File names: Windows and the Mac keep the old one, so updates replace the old plugin and sessions find it by its file.
+# Linux had no earlier users, so its files have the new name. The codes and the bundle ID are the same on every system.
+set(FILE_NAME "The King")
+if(UNIX AND NOT APPLE)
+    set(FILE_NAME "The Unicycle")
+endif()
+
 juce_add_plugin(TheKing
     COMPANY_NAME "Umberfield Audio"
     PLUGIN_MANUFACTURER_CODE Tkng
     PLUGIN_CODE King
     FORMATS VST3 Standalone AU
-    PRODUCT_NAME "The King"        # the file names stay, so an update replaces the old plugin
+    PRODUCT_NAME "${FILE_NAME}"
     PLUGIN_NAME "The Unicycle"         # what DAWs list it under
     BUNDLE_ID com.ufxaudio.theking
     MICROPHONE_PERMISSION_ENABLED TRUE

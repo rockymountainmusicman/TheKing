@@ -55,7 +55,7 @@ jobs:
 
       - name: Linux package
         if: runner.os == 'Linux'
-        run: bash installer/linux/make-tar.sh build/TheKing_artefacts/Release TheKing
+        run: bash installer/linux/make-tar.sh build/TheKing_artefacts/Release TheUnicycle
 
       - name: Windows installer
         if: runner.os == 'Windows'
@@ -78,4 +78,4 @@ jobs:
           path: |
             dist/TheKing-Setup.exe
             dist/VST3
-            dist/TheKing-Linux.tar.gz
+            dist/TheUnicycle-Linux.tar.gz
